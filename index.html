@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Chosen Talent Solutions — Workforce Intelligence Partner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════════════
+     DESIGN TOKENS
+  ═══════════════════════════════════════════════════ */
+  :root {
+    --navy-900: #050d1f;
+    --navy-800: #0a1628;
+    --navy-700: #0d1b3e;
+    --navy-600: #132250;
+    --navy-500: #1a2d66;
+    --navy-400: #253d7a;
+    --gold-500: #c9a84c;
+    --gold-400: #d9bc72;
+    --gold-300: #e8d099;
+    --gold-glow: rgba(201,168,76,0.15);
+    --slate-500: #8494a9;
+    --slate-300: #c8d3dd;
+    --white: #ffffff;
+    --off-white: #f4f2ee;
+    --glass-bg: rgba(13,27,62,0.55);
+    --glass-border: rgba(201,168,76,0.18);
+    --glass-shine: rgba(255,255,255,0.04);
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --ease-out: cubic-bezier(0.16,1,0.3,1);
+    --ease-inout: cubic-bezier(0.45,0,0.55,1);
+  }
+
+  /* ═══════════════════════════════════════════════════
+     RESET & BASE
+  ═══════════════════════════════════════════════════ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    background: var(--navy-900);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+  ::selection { background: var(--gold-500); color: var(--navy-900); }
+  a { text-decoration: none; color: inherit; }
+  img { display: block; max-width: 100%; }
+
+  /* ═══════════════════════════════════════════════════
+     CUSTOM CURSOR
+  ═══════════════════════════════════════════════════ */
+  #cursor {
+    position: fixed; top: 0; left: 0; z-index: 9999;
+    pointer-events: none; mix-blend-mode: difference;
+  }
+  #cursor-dot {
+    width: 8px; height: 8px; background: var(--gold-500);
+    border-radius: 50%; position: absolute;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s var(--ease-out);
+  }
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 50%; position: absolute;
+    transform: translate(-50%, -50%);
+    transition: transform 0.35s var(--ease-out), width 0.3s, height 0.3s, border-color 0.3s;
+  }
+  body.cursor-hover #cursor-ring {
+    width: 56px; height: 56px;
+    border-color: var(--gold-500);
+  }
+
+  /* ═══════════════════════════════════════════════════
+     LOADER
+  ═══════════════════════════════════════════════════ */
+  #loader {
+    position: fixed; inset: 0; z-index: 9000;
+    background: var(--navy-900);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 24px;
+    transition: opacity 0.8s var(--ease-out), visibility 0.8s;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-logo {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    color: var(--gold-500);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.8s var(--ease-out) 0.2s forwards;
+  }
+  .loader-bar-track {
+    width: 200px; height: 1px;
+    background: rgba(201,168,76,0.2);
+    position: relative; overflow: hidden;
+  }
+  .loader-bar-fill {
+    height: 100%; background: var(--gold-500);
+    width: 0; animation: loadBar 2s var(--ease-inout) 0.5s forwards;
+  }
+  .loader-text {
+    font-family: var(--font-mono);
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.6s var(--ease-out) 0.6s forwards;
+  }
+  @keyframes loadBar { to { width: 100%; } }
+
+  /* ═══════════════════════════════════════════════════
+     SCROLL PROGRESS BAR
+  ═══════════════════════════════════════════════════ */
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; z-index: 9001;
+    height: 2px; width: 0%;
+    background: linear-gradient(90deg, var(--gold-500), var(--gold-300));
+    pointer-events: none;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SIDE DOT NAVIGATOR
+  ═══════════════════════════════════════════════════ */
+  #side-nav {
+    position: fixed; right: 28px; top: 50%;
+    transform: translateY(-50%); z-index: 700;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .side-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: background 0.3s, transform 0.3s;
+    position: relative;
+  }
+  .side-dot::after {
+    content: attr(data-label);
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono); font-size: 0.52rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold-400); white-space: nowrap;
+    opacity: 0; transition: opacity 0.25s;
+    pointer-events: none;
+    background: rgba(5,13,31,0.9);
+    padding: 3px 8px;
+  }
+  .side-dot:hover::after { opacity: 1; }
+  .side-dot.active {
+    background: var(--gold-500);
+    transform: scale(1.6);
+  }
+  @media (max-width: 1100px) { #side-nav { display: none; } }
+
+  /* ═══════════════════════════════════════════════════
+     MOBILE HAMBURGER & DRAWER
+  ═══════════════════════════════════════════════════ */
+  .nav-hamburger {
+    display: none; flex-direction: column;
+    gap: 5px; cursor: pointer; padding: 6px; background: none; border: none;
+  }
+  .nav-hamburger span {
+    display: block; width: 22px; height: 1px;
+    background: var(--white);
+    transition: transform 0.35s var(--ease-out), opacity 0.3s, width 0.3s;
+  }
+  .nav-hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(4px, 4px); }
+  .nav-hamburger.open span:nth-child(2) { opacity: 0; width: 0; }
+  .nav-hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(4px, -4px); }
+
+  .nav-mobile-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 280px; z-index: 790;
+    background: rgba(5,13,31,0.98);
+    backdrop-filter: blur(24px);
+    border-left: 1px solid var(--glass-border);
+    padding: 100px 40px 48px;
+    display: flex; flex-direction: column;
+    transform: translateX(110%);
+    transition: transform 0.45s var(--ease-out);
+  }
+  .nav-mobile-drawer.open { transform: translateX(0); }
+  .nav-mobile-drawer a {
+    font-family: var(--font-display);
+    font-size: 1.5rem; font-weight: 300;
+    color: var(--slate-300);
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: color 0.3s; display: block;
+  }
+  .nav-mobile-drawer a:hover { color: var(--gold-400); }
+  .nav-mobile-drawer .mob-cta {
+    margin-top: 28px; padding: 16px 24px;
+    background: var(--gold-500); color: var(--navy-900);
+    text-align: center; font-family: var(--font-body);
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    display: block;
+  }
+  .nav-overlay {
+    position: fixed; inset: 0; z-index: 780;
+    background: rgba(0,0,0,0.55);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .nav-overlay.open { opacity: 1; pointer-events: all; }
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+  }
+
+  /* ═══════════════════════════════════════════════════
+     NAVBAR
+  ═══════════════════════════════════════════════════ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 800;
+    padding: 20px 5vw;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, backdrop-filter 0.4s, border-bottom 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(5,13,31,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--white);
+  }
+  .nav-logo span { color: var(--gold-500); }
+  .nav-links {
+    display: flex; gap: 36px; list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.7rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--slate-300);
+    font-weight: 400;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--gold-500);
+    transition: width 0.3s var(--ease-out);
+  }
+  .nav-links a:hover { color: var(--gold-400); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    padding: 10px 24px;
+    border: 1px solid var(--gold-500);
+    color: var(--gold-500) !important;
+    font-size: 0.65rem !important;
+    letter-spacing: 0.18em !important;
+    text-transform: uppercase;
+    transition: background 0.3s, color 0.3s !important;
+  }
+  .nav-cta::after { display: none !important; }
+  .nav-cta:hover { background: var(--gold-500) !important; color: var(--navy-900) !important; }
+
+  /* ═══════════════════════════════════════════════════
+     SECTION UTILITIES
+  ═══════════════════════════════════════════════════ */
+  section { position: relative; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 5vw; }
+  .section-pad { padding: 120px 0; }
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--gold-500);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before {
+    content: ''; display: block;
+    width: 32px; height: 1px; background: var(--gold-500);
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4vw, 3.6rem);
+    font-weight: 300; line-height: 1.1;
+    color: var(--white);
+  }
+  .section-title strong { font-weight: 600; font-style: italic; color: var(--gold-400); }
+  .section-sub {
+    font-size: 0.95rem; line-height: 1.8;
+    color: var(--slate-300); max-width: 600px;
+    font-weight: 300;
+  }
+
+  /* Reveal animations */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+  .reveal-delay-6 { transition-delay: 0.6s; }
+
+  /* Glass card */
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border);
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+  .glass::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  }
+
+  /* Gold rule */
+  .gold-rule { width: 48px; height: 1px; background: var(--gold-500); }
+
+  /* ═══════════════════════════════════════════════════
+     HERO
+  ═══════════════════════════════════════════════════ */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    background: var(--navy-900);
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 50%, rgba(19,34,80,0.8) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 60%);
+  }
+  /* Animated grid */
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 1; overflow: hidden;
+  }
+  .hero-grid svg { width: 100%; height: 100%; opacity: 0.06; }
+
+  /* Floating orbs */
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); pointer-events: none;
+  }
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(19,34,80,0.9), transparent 70%);
+    right: -100px; top: -100px; z-index: 1;
+    animation: orbFloat 12s ease-in-out infinite;
+  }
+  .orb-2 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(201,168,76,0.06), transparent 70%);
+    right: 200px; bottom: 100px; z-index: 1;
+    animation: orbFloat 16s ease-in-out infinite reverse;
+  }
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0,0); }
+    33% { transform: translate(-30px, 20px); }
+    66% { transform: translate(20px, -30px); }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 160px 0 100px;
+    max-width: 800px;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 16px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    font-family: var(--font-mono);
+    font-size: 0.6rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--gold-400);
+    margin-bottom: 32px;
+    opacity: 0; animation: fadeUp 0.8s var(--ease-out) 0.5s forwards;
+  }
+  .hero-badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold-500);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.6); }
+  }
+  .hero-headline {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 28px;
+    opacity: 0; animation: fadeUp 1s var(--ease-out) 0.7s forwards;
+  }
+  .hero-headline .line-gold {
+    color: var(--gold-400);
+    font-style: italic; font-weight: 400;
+    display: block;
+  }
+  .hero-desc {
+    font-size: 1rem; line-height: 1.9;
+    color: var(--slate-300); font-weight: 300;
+    max-width: 560px;
+    margin-bottom: 48px;
+    opacity: 0; animation: fadeUp 0.8s var(--ease-out) 0.9s forwards;
+  }
+  .hero-actions {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.8s var(--ease-out) 1.1s forwards;
+  }
+  .btn-primary {
+    padding: 16px 36px;
+    background: var(--gold-500);
+    color: var(--navy-900);
+    font-family: var(--font-body);
+    font-size: 0.75rem; font-weight: 500;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    border: none; cursor: none;
+    transition: background 0.3s, transform 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(255,255,255,0.15);
+    transform: translateX(-100%);
+    transition: transform 0.4s var(--ease-out);
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-outline {
+    padding: 16px 36px;
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.2);
+    font-size: 0.75rem; font-weight: 400;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    cursor: none;
+    transition: border-color 0.3s, color 0.3s, transform 0.3s;
+  }
+  .btn-outline:hover {
+    border-color: var(--gold-500); color: var(--gold-400);
+    transform: translateY(-2px);
+  }
+  .hero-metrics {
+    position: absolute; right: 5vw; bottom: 15%;
+    z-index: 2;
+    display: flex; flex-direction: column; gap: 16px;
+    opacity: 0; animation: fadeRight 1s var(--ease-out) 1.4s forwards;
+  }
+  .metric-card {
+    padding: 20px 24px;
+    min-width: 200px;
+    border-left: 2px solid var(--gold-500);
+    background: rgba(10,22,40,0.7);
+    backdrop-filter: blur(16px);
+  }
+  .metric-num {
+    font-family: var(--font-display);
+    font-size: 2.4rem; font-weight: 600;
+    color: var(--gold-400);
+    line-height: 1;
+  }
+  .metric-label {
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--slate-500);
+    margin-top: 6px; font-family: var(--font-mono);
+  }
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%); z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    opacity: 0; animation: fadeUp 0.8s var(--ease-out) 1.8s forwards;
+  }
+  .scroll-text {
+    font-family: var(--font-mono); font-size: 0.55rem;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--slate-500);
+  }
+  .scroll-line {
+    width: 1px; height: 48px; background: linear-gradient(to bottom, var(--gold-500), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.5; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeRight {
+    from { opacity: 0; transform: translateX(28px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ═══════════════════════════════════════════════════
+     INTELLIGENCE TICKER
+  ═══════════════════════════════════════════════════ */
+  .ticker-bar {
+    background: rgba(10,22,40,0.9);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 12px 0;
+    overflow: hidden;
+    position: relative; z-index: 3;
+  }
+  .ticker-inner {
+    display: flex; gap: 80px;
+    animation: ticker 40s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-item {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem; letter-spacing: 0.15em;
+    color: var(--slate-500);
+    flex-shrink: 0;
+  }
+  .ticker-item span { color: var(--gold-400); }
+  .ticker-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold-500); }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ═══════════════════════════════════════════════════
+     POSITIONING STATEMENT
+  ═══════════════════════════════════════════════════ */
+  #positioning {
+    background: var(--navy-800);
+    padding: 120px 0;
+  }
+  .positioning-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+  }
+  .positioning-text .big-quote {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 300;
+    line-height: 1.4;
+    color: var(--white);
+    margin: 24px 0;
+  }
+  .positioning-text .big-quote em {
+    font-style: italic; color: var(--gold-400);
+  }
+  .positioning-pillars {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .pillar {
+    padding: 24px 28px;
+    border-left: 2px solid transparent;
+    cursor: none;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .pillar:hover, .pillar.active {
+    border-left-color: var(--gold-500);
+    background: rgba(201,168,76,0.04);
+  }
+  .pillar-num {
+    font-family: var(--font-mono); font-size: 0.6rem;
+    letter-spacing: 0.2em; color: var(--gold-500);
+    margin-bottom: 8px;
+  }
+  .pillar-title {
+    font-family: var(--font-display); font-size: 1.2rem;
+    font-weight: 600; color: var(--white); margin-bottom: 8px;
+  }
+  .pillar-body {
+    font-size: 0.85rem; color: var(--slate-300);
+    line-height: 1.7; font-weight: 300;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     INTELLIGENCE DASHBOARD
+  ═══════════════════════════════════════════════════ */
+  #intelligence {
+    background: var(--navy-900);
+    padding: 120px 0;
+  }
+  .intel-header { margin-bottom: 60px; }
+  .intel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+  .intel-card {
+    padding: 32px;
+    position: relative; overflow: hidden;
+    cursor: none;
+    transition: transform 0.4s var(--ease-out), box-shadow 0.4s;
+  }
+  .intel-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.4), 0 0 0 1px var(--gold-500);
+  }
+  .intel-card.wide { grid-column: span 2; }
+  .intel-card.tall { grid-row: span 2; }
+  .intel-card-label {
+    font-family: var(--font-mono); font-size: 0.58rem;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold-500); margin-bottom: 12px;
+  }
+  .intel-card-title {
+    font-family: var(--font-display); font-size: 1.1rem;
+    font-weight: 600; color: var(--white); margin-bottom: 20px;
+  }
+
+  /* Scarcity index bars */
+  .scarcity-list { display: flex; flex-direction: column; gap: 14px; }
+  .scarcity-item {}
+  .scarcity-header {
+    display: flex; justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 0.75rem; color: var(--slate-300);
+  }
+  .scarcity-pct { color: var(--gold-400); font-family: var(--font-mono); font-size: 0.7rem; }
+  .scarcity-track {
+    height: 3px; background: rgba(255,255,255,0.07);
+    border-radius: 2px; overflow: hidden;
+  }
+  .scarcity-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold-500), var(--gold-300));
+    border-radius: 2px; width: 0;
+    transition: width 1.5s var(--ease-out);
+  }
+
+  /* Hiring velocity chart */
+  .velocity-chart {
+    display: flex; align-items: flex-end;
+    gap: 8px; height: 80px; margin-top: 16px;
+  }
+  .vel-bar {
+    flex: 1; background: rgba(201,168,76,0.15);
+    border-radius: 2px 2px 0 0;
+    position: relative; overflow: hidden;
+    min-height: 8px;
+    transition: background 0.3s;
+  }
+  .vel-bar::after {
+    content: ''; position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, var(--gold-500), var(--gold-300));
+    height: 0; transition: height 1.2s var(--ease-out);
+  }
+  .vel-bar.active { background: rgba(201,168,76,0.08); }
+
+  /* Demand map */
+  .demand-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; margin-top: 12px;
+  }
+  .demand-cell {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px;
+    font-size: 0.6rem;
+    text-align: center;
+    line-height: 1.2;
+    color: var(--white);
+    transition: transform 0.3s;
+    cursor: none;
+  }
+  .demand-cell:hover { transform: scale(1.05); }
+  .demand-cell span { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 400; }
+
+  /* Big number */
+  .big-stat {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    font-weight: 300; color: var(--gold-400);
+    line-height: 1;
+    margin: 16px 0 8px;
+  }
+  .stat-caption { font-size: 0.8rem; color: var(--slate-300); line-height: 1.6; }
+
+  /* Trend line */
+  .trend-line { margin-top: 16px; }
+  .trend-svg { width: 100%; }
+
+  /* ═══════════════════════════════════════════════════
+     INDUSTRIES
+  ═══════════════════════════════════════════════════ */
+  #industries {
+    background: var(--navy-800);
+    padding: 120px 0;
+  }
+  .industries-tabs {
+    display: flex; gap: 0;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .industry-tab {
+    padding: 18px 32px;
+    font-family: var(--font-body);
+    font-size: 0.72rem; letter-spacing: 0.12em;
+    text-transform: uppercase; font-weight: 400;
+    color: var(--slate-500);
+    cursor: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.3s, border-color 0.3s;
+  }
+  .industry-tab:hover { color: var(--slate-300); }
+  .industry-tab.active {
+    color: var(--gold-400);
+    border-bottom-color: var(--gold-500);
+  }
+  .industry-panels { margin-top: 0; }
+  .industry-panel {
+    display: none;
+    padding: 48px 0;
+  }
+  .industry-panel.active { display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; }
+  .industry-info {}
+  .industry-icon {
+    width: 52px; height: 52px;
+    border: 1px solid var(--gold-500);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+    font-size: 1.3rem;
+  }
+  .industry-name {
+    font-family: var(--font-display);
+    font-size: 2rem; font-weight: 300;
+    color: var(--white); margin-bottom: 8px;
+  }
+  .industry-subtitle {
+    font-size: 0.75rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--gold-500);
+    margin-bottom: 24px; font-family: var(--font-mono);
+  }
+  .industry-desc {
+    font-size: 0.9rem; line-height: 1.85;
+    color: var(--slate-300); margin-bottom: 32px;
+  }
+  .intel-tags {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .intel-tag {
+    padding: 6px 14px;
+    border: 1px solid var(--glass-border);
+    font-family: var(--font-mono); font-size: 0.6rem;
+    letter-spacing: 0.12em; color: var(--slate-300);
+    text-transform: uppercase;
+  }
+  .industry-intel { display: flex; flex-direction: column; gap: 12px; }
+  .intel-panel {
+    padding: 24px;
+    border-left: 2px solid var(--glass-border);
+    transition: border-color 0.3s;
+  }
+  .intel-panel:hover { border-left-color: var(--gold-500); }
+  .intel-panel-label {
+    font-family: var(--font-mono); font-size: 0.58rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold-500); margin-bottom: 8px;
+  }
+  .intel-panel-value {
+    font-family: var(--font-display); font-size: 1.6rem;
+    font-weight: 300; color: var(--white);
+    margin-bottom: 4px;
+  }
+  .intel-panel-note { font-size: 0.78rem; color: var(--slate-300); }
+
+  /* ═══════════════════════════════════════════════════
+     METHODOLOGY
+  ═══════════════════════════════════════════════════ */
+  #methodology {
+    background: var(--navy-900);
+    padding: 120px 0;
+  }
+  .method-timeline {
+    margin-top: 72px;
+    position: relative;
+  }
+  .method-line {
+    position: absolute; left: 32px; top: 32px; bottom: 32px;
+    width: 1px; background: linear-gradient(to bottom, var(--gold-500), transparent);
+  }
+  .method-steps { display: flex; flex-direction: column; gap: 0; }
+  .method-step {
+    display: grid; grid-template-columns: 80px 1fr;
+    gap: 0; align-items: start;
+    padding: 0 0 0 0;
+    cursor: none;
+    position: relative;
+  }
+  .step-indicator {
+    display: flex; flex-direction: column; align-items: center;
+    padding-top: 4px;
+  }
+  .step-num {
+    width: 64px; height: 64px;
+    border: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 1.4rem;
+    font-weight: 300; color: var(--slate-500);
+    transition: border-color 0.3s, color 0.3s, background 0.3s;
+    flex-shrink: 0; position: relative; z-index: 1;
+    background: var(--navy-900);
+  }
+  .step-connector {
+    width: 1px; flex: 1; min-height: 40px;
+    background: var(--glass-border);
+  }
+  .step-content {
+    padding: 12px 0 48px 32px;
+  }
+  .method-step:hover .step-num,
+  .method-step.active .step-num {
+    border-color: var(--gold-500);
+    color: var(--gold-400);
+    background: rgba(201,168,76,0.05);
+  }
+  .step-tag {
+    font-family: var(--font-mono); font-size: 0.58rem;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold-500); margin-bottom: 8px;
+  }
+  .step-title {
+    font-family: var(--font-display); font-size: 1.5rem;
+    font-weight: 300; color: var(--white);
+    margin-bottom: 12px;
+  }
+  .step-body {
+    font-size: 0.88rem; line-height: 1.8;
+    color: var(--slate-300); max-width: 560px;
+  }
+  .step-detail {
+    margin-top: 16px; display: none;
+    grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .method-step.active .step-detail { display: grid; }
+  .step-detail-item {
+    padding: 12px 16px;
+    background: rgba(201,168,76,0.04);
+    border: 1px solid var(--glass-border);
+    font-size: 0.75rem; color: var(--slate-300);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .step-detail-item::before {
+    content: '▸'; color: var(--gold-500); font-size: 0.6rem;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SERVICES
+  ═══════════════════════════════════════════════════ */
+  #services {
+    background: var(--navy-800);
+    padding: 120px 0;
+  }
+  .services-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px; margin-top: 60px;
+  }
+  .service-card {
+    padding: 40px 32px;
+    border: 1px solid var(--glass-border);
+    position: relative; overflow: hidden;
+    cursor: none;
+    transition: transform 0.4s var(--ease-out), border-color 0.4s, box-shadow 0.4s;
+  }
+  .service-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s var(--ease-out);
+  }
+  .service-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(201,168,76,0.3);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-num {
+    font-family: var(--font-mono); font-size: 0.6rem;
+    letter-spacing: 0.2em; color: var(--gold-500);
+    margin-bottom: 20px;
+  }
+  .service-icon {
+    font-size: 1.6rem; margin-bottom: 20px;
+  }
+  .service-title {
+    font-family: var(--font-display); font-size: 1.2rem;
+    font-weight: 600; color: var(--white);
+    margin-bottom: 12px;
+  }
+  .service-body {
+    font-size: 0.83rem; line-height: 1.8;
+    color: var(--slate-300);
+  }
+
+  /* ═══════════════════════════════════════════════════
+     ASSESSMENT FRAMEWORK
+  ═══════════════════════════════════════════════════ */
+  #framework {
+    background: var(--navy-900);
+    padding: 120px 0;
+  }
+  .framework-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 2px; margin-top: 60px;
+  }
+  .framework-col {
+    position: relative; overflow: hidden;
+    cursor: none;
+  }
+  .framework-col-inner {
+    padding: 36px 28px;
+    height: 100%;
+    background: var(--navy-800);
+    transition: background 0.4s;
+    position: relative;
+  }
+  .framework-col:hover .framework-col-inner { background: rgba(19,34,80,0.9); }
+  .framework-col-top {
+    height: 4px;
+    transition: background 0.4s;
+  }
+  .f1 .framework-col-top { background: #c9a84c; }
+  .f2 .framework-col-top { background: #8da0b8; }
+  .f3 .framework-col-top { background: #5b7fa8; }
+  .f4 .framework-col-top { background: #3d6091; }
+  .framework-num {
+    font-family: var(--font-display); font-size: 3rem;
+    font-weight: 300; color: rgba(255,255,255,0.06);
+    line-height: 1; margin-bottom: 16px;
+  }
+  .framework-title {
+    font-family: var(--font-display); font-size: 1rem;
+    font-weight: 600; color: var(--white);
+    margin-bottom: 20px; line-height: 1.3;
+  }
+  .framework-items { list-style: none; }
+  .framework-items li {
+    font-size: 0.78rem; color: var(--slate-300);
+    line-height: 1.6; padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .framework-items li::before {
+    content: '·'; color: var(--gold-500); font-size: 1rem;
+    line-height: 1.6; flex-shrink: 0;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     FOUNDER
+  ═══════════════════════════════════════════════════ */
+  #founder {
+    background: linear-gradient(135deg, var(--navy-800) 0%, var(--navy-900) 100%);
+    padding: 120px 0;
+    position: relative; overflow: hidden;
+  }
+  #founder::before {
+    content: 'K';
+    position: absolute; right: -2vw; top: -5vh;
+    font-family: var(--font-display);
+    font-size: 40vw; font-weight: 700;
+    color: rgba(201,168,76,0.015);
+    line-height: 1; pointer-events: none;
+    user-select: none;
+  }
+  .founder-grid {
+    display: grid; grid-template-columns: 1fr 1.4fr;
+    gap: 80px; align-items: start;
+    position: relative; z-index: 1;
+  }
+  .founder-left {}
+  .founder-avatar {
+    width: 100%;
+    aspect-ratio: 0.85;
+    background: linear-gradient(135deg, var(--navy-600) 0%, var(--navy-700) 100%);
+    border: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .founder-avatar-letter {
+    font-family: var(--font-display);
+    font-size: 8rem; font-weight: 300;
+    color: rgba(201,168,76,0.3);
+    user-select: none;
+  }
+  .founder-avatar-accent {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold-500), transparent);
+  }
+  .founder-name {
+    font-family: var(--font-display);
+    font-size: 2rem; font-weight: 300; color: var(--white);
+  }
+  .founder-title {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold-500); margin-top: 8px;
+  }
+  .founder-right {}
+  .founder-bio {
+    font-size: 1.05rem; line-height: 1.9;
+    color: var(--slate-300); margin-bottom: 40px;
+    font-weight: 300;
+  }
+  .founder-bio strong { color: var(--white); font-weight: 400; }
+  .competencies {
+    display: flex; flex-direction: column; gap: 0;
+    margin-bottom: 48px;
+  }
+  .competency {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--glass-border);
+    display: grid; grid-template-columns: 28px 1fr;
+    gap: 16px; align-items: start;
+  }
+  .comp-num {
+    font-family: var(--font-mono); font-size: 0.58rem;
+    color: var(--gold-500); padding-top: 4px;
+  }
+  .comp-content {}
+  .comp-title {
+    font-family: var(--font-display); font-size: 1rem;
+    font-weight: 600; color: var(--white); margin-bottom: 4px;
+  }
+  .comp-body { font-size: 0.82rem; color: var(--slate-300); line-height: 1.7; }
+
+  /* Innovation timeline */
+  .founder-innovations { margin-top: 8px; }
+  .innov-label {
+    font-family: var(--font-mono); font-size: 0.6rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold-500); margin-bottom: 20px;
+  }
+  .innov-list { display: flex; flex-direction: column; gap: 0; }
+  .innov-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .innov-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gold-500); flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .innov-text { font-size: 0.82rem; color: var(--slate-300); line-height: 1.6; }
+  .innov-text strong { color: var(--gold-400); }
+
+  /* ═══════════════════════════════════════════════════
+     PORTFOLIO / PROTOTYPE CARDS
+  ═══════════════════════════════════════════════════ */
+  #portfolio {
+    background: var(--navy-800);
+    padding: 120px 0;
+  }
+  .portfolio-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 16px; margin-top: 60px;
+  }
+  .portfolio-card {
+    padding: 0;
+    cursor: none; overflow: hidden;
+    border: 1px solid var(--glass-border);
+    transition: border-color 0.4s, transform 0.4s var(--ease-out);
+    position: relative;
+  }
+  .portfolio-card:hover {
+    border-color: var(--gold-500);
+    transform: translateY(-4px);
+  }
+  .pc-header {
+    padding: 32px 32px 24px;
+    background: linear-gradient(135deg, var(--navy-700), var(--navy-600));
+    position: relative; overflow: hidden;
+  }
+  .pc-header::after {
+    content: ''; position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(201,168,76,0.06));
+  }
+  .pc-num {
+    font-family: var(--font-mono); font-size: 0.58rem;
+    letter-spacing: 0.25em; color: var(--gold-500);
+    margin-bottom: 12px;
+  }
+  .pc-title {
+    font-family: var(--font-display); font-size: 1.5rem;
+    font-weight: 300; color: var(--white); margin-bottom: 4px;
+  }
+  .pc-sub {
+    font-family: var(--font-mono); font-size: 0.6rem;
+    letter-spacing: 0.15em; color: var(--gold-400);
+    text-transform: uppercase;
+  }
+  .pc-body {
+    padding: 28px 32px 32px;
+  }
+  .pc-desc {
+    font-size: 0.85rem; line-height: 1.8;
+    color: var(--slate-300); margin-bottom: 20px;
+  }
+  .pc-features {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px;
+  }
+  .pc-feature {
+    padding: 4px 10px;
+    background: rgba(201,168,76,0.06);
+    border: 1px solid var(--glass-border);
+    font-family: var(--font-mono); font-size: 0.58rem;
+    letter-spacing: 0.1em; color: var(--gold-300);
+    text-transform: uppercase;
+  }
+  .pc-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold-500); cursor: none;
+    transition: gap 0.3s;
+  }
+  .pc-link:hover { gap: 14px; }
+
+  /* ═══════════════════════════════════════════════════
+     COMMERCIAL
+  ═══════════════════════════════════════════════════ */
+  #commercial {
+    background: var(--navy-900);
+    padding: 120px 0;
+  }
+  .commercial-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-top: 60px;
+  }
+  .fee-card {
+    padding: 48px 40px;
+    border: 1px solid var(--glass-border);
+    position: relative; overflow: hidden;
+    cursor: none;
+    transition: border-color 0.4s, transform 0.4s;
+  }
+  .fee-card:hover {
+    border-color: var(--gold-500);
+    transform: translateY(-4px);
+  }
+  .fee-pct {
+    font-family: var(--font-display);
+    font-size: 5rem; font-weight: 300;
+    color: var(--gold-400); line-height: 1;
+    margin-bottom: 4px;
+  }
+  .fee-label {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    letter-spacing: 0.2em; color: var(--gold-500);
+    margin-bottom: 24px; text-transform: uppercase;
+  }
+  .fee-title {
+    font-family: var(--font-display); font-size: 1.4rem;
+    font-weight: 300; color: var(--white); margin-bottom: 12px;
+  }
+  .fee-desc {
+    font-size: 0.83rem; color: var(--slate-300);
+    line-height: 1.7; margin-bottom: 24px;
+  }
+  .fee-scope { list-style: none; }
+  .fee-scope li {
+    font-size: 0.8rem; color: var(--slate-300);
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; gap: 10px;
+  }
+  .fee-scope li::before { content: '→'; color: var(--gold-500); flex-shrink: 0; }
+  .commercial-footnote {
+    text-align: center; margin-top: 40px;
+    font-family: var(--font-mono); font-size: 0.65rem;
+    letter-spacing: 0.12em; color: var(--slate-500);
+    font-style: italic;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     PARTNERSHIP PROCESS
+  ═══════════════════════════════════════════════════ */
+  #process {
+    background: var(--navy-800);
+    padding: 120px 0;
+  }
+  .process-steps {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    gap: 0; margin-top: 60px; position: relative;
+  }
+  .process-steps::before {
+    content: ''; position: absolute;
+    top: 32px; left: 8.33%; right: 8.33%; height: 1px;
+    background: linear-gradient(90deg, var(--gold-500), rgba(201,168,76,0.1));
+  }
+  .process-step {
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; padding: 0 12px;
+    cursor: none;
+  }
+  .process-num {
+    width: 64px; height: 64px;
+    border: 1px solid var(--glass-border);
+    background: var(--navy-800);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 1.3rem;
+    font-weight: 300; color: var(--slate-500);
+    position: relative; z-index: 1; margin-bottom: 24px;
+    transition: border-color 0.3s, color 0.3s, background 0.3s;
+  }
+  .process-step:hover .process-num {
+    border-color: var(--gold-500); color: var(--gold-400);
+    background: rgba(201,168,76,0.05);
+  }
+  .process-step-title {
+    font-family: var(--font-display); font-size: 0.95rem;
+    font-weight: 600; color: var(--white); margin-bottom: 10px;
+  }
+  .process-step-body {
+    font-size: 0.75rem; line-height: 1.7; color: var(--slate-300);
+  }
+
+  /* ═══════════════════════════════════════════════════
+     COMPLIANCE
+  ═══════════════════════════════════════════════════ */
+  #compliance {
+    background: var(--navy-900);
+    padding: 100px 0;
+  }
+  .compliance-inner {
+    display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start;
+  }
+  .compliance-left .big-c {
+    font-family: var(--font-display);
+    font-size: 8rem; font-weight: 300;
+    color: var(--gold-400); line-height: 1;
+    margin-bottom: 0;
+  }
+  .compliance-items { display: flex; flex-direction: column; gap: 0; }
+  .compliance-item {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--glass-border);
+    display: grid; grid-template-columns: 28px 1fr; gap: 14px;
+  }
+  .ci-icon { color: var(--gold-500); font-size: 0.8rem; padding-top: 3px; }
+  .ci-title { font-size: 0.85rem; font-weight: 500; color: var(--white); margin-bottom: 4px; }
+  .ci-body { font-size: 0.78rem; color: var(--slate-300); line-height: 1.65; }
+
+  /* ═══════════════════════════════════════════════════
+     CTA
+  ═══════════════════════════════════════════════════ */
+  #cta {
+    background: var(--navy-900);
+    padding: 160px 0;
+    position: relative; overflow: hidden;
+  }
+  #cta::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(19,34,80,0.7), transparent);
+  }
+  .cta-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .cta-content {
+    position: relative; z-index: 1;
+    text-align: center; max-width: 800px; margin: 0 auto;
+  }
+  .cta-eyebrow {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold-500); margin-bottom: 32px;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+  }
+  .cta-eyebrow::before, .cta-eyebrow::after {
+    content: ''; flex: 1; max-width: 60px;
+    height: 1px; background: var(--gold-500);
+  }
+  .cta-headline {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 5vw, 4.8rem);
+    font-weight: 300; line-height: 1.1;
+    color: var(--white); margin-bottom: 24px;
+  }
+  .cta-headline em { font-style: italic; color: var(--gold-400); }
+  .cta-sub {
+    font-size: 1rem; color: var(--slate-300);
+    line-height: 1.8; margin-bottom: 56px;
+  }
+  .cta-actions {
+    display: flex; gap: 16px; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 80px;
+  }
+  .contact-strip {
+    display: flex; gap: 40px; justify-content: center;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--glass-border);
+    padding-top: 48px;
+  }
+  .contact-item {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .contact-icon { color: var(--gold-500); font-size: 0.85rem; }
+  .contact-text { font-size: 0.82rem; color: var(--slate-300); }
+  .contact-text a { color: var(--slate-300); transition: color 0.3s; }
+  .contact-text a:hover { color: var(--gold-400); }
+
+  /* ═══════════════════════════════════════════════════
+     FOOTER
+  ═══════════════════════════════════════════════════ */
+  footer {
+    background: var(--navy-900);
+    border-top: 1px solid var(--glass-border);
+    padding: 32px 5vw;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .footer-brand {
+    font-family: var(--font-display);
+    font-size: 0.85rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--slate-500);
+  }
+  .footer-brand span { color: var(--gold-500); }
+  .footer-legal {
+    font-family: var(--font-mono); font-size: 0.58rem;
+    letter-spacing: 0.12em; color: var(--slate-500);
+    text-align: right;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     RESPONSIVE
+  ═══════════════════════════════════════════════════ */
+  @media (max-width: 1024px) {
+    .intel-grid { grid-template-columns: 1fr 1fr; }
+    .intel-card.wide { grid-column: span 2; }
+    .framework-grid { grid-template-columns: repeat(2,1fr); }
+    .services-grid { grid-template-columns: repeat(2,1fr); }
+    .process-steps { grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .process-steps::before { display: none; }
+    .hero-metrics { display: none; }
+  }
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .positioning-grid, .industry-panel.active, .founder-grid,
+    .commercial-grid, .compliance-inner, .portfolio-grid { grid-template-columns: 1fr; }
+    .intel-grid { grid-template-columns: 1fr; }
+    .intel-card.wide { grid-column: span 1; }
+    .services-grid { grid-template-columns: 1fr; }
+    .framework-grid { grid-template-columns: 1fr 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    body { cursor: auto; }
+    #cursor { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════ CURSOR ═══════ -->
+<div id="cursor">
+  <div id="cursor-ring"></div>
+  <div id="cursor-dot"></div>
+</div>
+
+<!-- ═══════ LOADER ═══════ -->
+<div id="loader">
+  <div class="loader-logo">The Chosen Talent Solutions</div>
+  <div class="loader-bar-track"><div class="loader-bar-fill"></div></div>
+  <div class="loader-text">Initialising Workforce Intelligence Platform</div>
+</div>
+
+<!-- ═══════ SCROLL PROGRESS ═══════ -->
+<div id="scroll-progress"></div>
+
+<!-- ═══════ SIDE DOT NAV ═══════ -->
+<nav id="side-nav" aria-label="Section navigation">
+  <div class="side-dot active" data-section="hero" data-label="Home" onclick="document.getElementById('hero').scrollIntoView({behavior:'smooth'})"></div>
+  <div class="side-dot" data-section="intelligence" data-label="Intelligence" onclick="document.getElementById('intelligence').scrollIntoView({behavior:'smooth'})"></div>
+  <div class="side-dot" data-section="industries" data-label="Industries" onclick="document.getElementById('industries').scrollIntoView({behavior:'smooth'})"></div>
+  <div class="side-dot" data-section="methodology" data-label="Methodology" onclick="document.getElementById('methodology').scrollIntoView({behavior:'smooth'})"></div>
+  <div class="side-dot" data-section="services" data-label="Services" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})"></div>
+  <div class="side-dot" data-section="founder" data-label="Leadership" onclick="document.getElementById('founder').scrollIntoView({behavior:'smooth'})"></div>
+  <div class="side-dot" data-section="portfolio" data-label="Innovation" onclick="document.getElementById('portfolio').scrollIntoView({behavior:'smooth'})"></div>
+  <div class="side-dot" data-section="cta" data-label="Engage" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})"></div>
+</nav>
+
+<!-- ═══════ MOBILE DRAWER ═══════ -->
+<div class="nav-overlay" id="navOverlay" onclick="closeMobileNav()"></div>
+<div class="nav-mobile-drawer" id="mobileDrawer">
+  <a href="#intelligence" onclick="closeMobileNav()">Intelligence</a>
+  <a href="#industries" onclick="closeMobileNav()">Industries</a>
+  <a href="#methodology" onclick="closeMobileNav()">Methodology</a>
+  <a href="#services" onclick="closeMobileNav()">Services</a>
+  <a href="#founder" onclick="closeMobileNav()">Leadership</a>
+  <a href="#portfolio" onclick="closeMobileNav()">Innovation</a>
+  <a href="#cta" class="mob-cta" onclick="closeMobileNav()">Engage Now</a>
+</div>
+
+<!-- ═══════ NAVBAR ═══════ -->
+<nav id="navbar">
+  <div class="nav-logo">The Chosen <span>Talent</span> Solutions</div>
+  <ul class="nav-links">
+    <li><a href="#intelligence">Intelligence</a></li>
+    <li><a href="#industries">Industries</a></li>
+    <li><a href="#methodology">Methodology</a></li>
+    <li><a href="#founder">Leadership</a></li>
+    <li><a href="#portfolio">Innovation</a></li>
+    <li><a href="#cta" class="nav-cta">Engage</a></li>
+  </ul>
+  <button class="nav-hamburger" id="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+          <path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(201,168,76,1)" stroke-width="0.5"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grid)"/>
+    </svg>
+  </div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <div class="hero-badge-dot"></div>
+        Workforce Intelligence Partner · South Africa
+      </div>
+      <h1 class="hero-headline">
+        Strategic Talent Intelligence<br>
+        <span class="line-gold">for Critical Skills Markets</span>
+      </h1>
+      <p class="hero-desc">
+        We are not a recruitment agency. We are a workforce intelligence and talent acquisition partner — solving capability gaps in South Africa's most critical, most competitive professional disciplines.
+      </p>
+      <div class="hero-actions">
+        <a href="#cta" class="btn-primary">Initiate a Partnership</a>
+        <a href="#intelligence" class="btn-outline">View Intelligence</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-metrics">
+    <div class="metric-card">
+      <div class="metric-num" data-count="7">0</div>
+      <div class="metric-label">Years Market Intelligence</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-num" data-count="4">0</div>
+      <div class="metric-label">Critical Sectors Covered</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-num" data-count="60">0</div>
+      <div class="metric-label">Day Placement Guarantee</div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span class="scroll-text">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══════ TICKER ═══════ -->
+<div class="ticker-bar">
+  <div class="ticker-inner" id="ticker">
+    <div class="ticker-item"><div class="ticker-dot"></div>Technology Skills Shortage<span>+34% YoY Demand</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Mining Engineering Vacancies<span>Critical Scarcity</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Financial Services Compliance<span>High Priority Hires</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>AI Engineering Talent<span>Emerging Demand Surge</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Cybersecurity Professionals<span>Strategic Priority</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Legal & Governance Counsel<span>Sustained Scarcity</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>DevOps & Cloud Engineers<span>Accelerated Demand</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Risk & Compliance Specialists<span>Regulatory Pressure</span></div>
+    <!-- duplicate for seamless loop -->
+    <div class="ticker-item"><div class="ticker-dot"></div>Technology Skills Shortage<span>+34% YoY Demand</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Mining Engineering Vacancies<span>Critical Scarcity</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Financial Services Compliance<span>High Priority Hires</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>AI Engineering Talent<span>Emerging Demand Surge</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Cybersecurity Professionals<span>Strategic Priority</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Legal & Governance Counsel<span>Sustained Scarcity</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>DevOps & Cloud Engineers<span>Accelerated Demand</span></div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Risk & Compliance Specialists<span>Regulatory Pressure</span></div>
+  </div>
+</div>
+
+<!-- ═══════ POSITIONING ═══════ -->
+<section id="positioning">
+  <div class="container">
+    <div class="positioning-grid">
+      <div class="positioning-text reveal">
+        <div class="section-label">Our Position</div>
+        <p class="big-quote">
+          We exist at the intersection of <em>talent intelligence,</em> executive search and <em>workforce strategy</em> — where the stakes are too high for a generalist approach.
+        </p>
+        <div class="gold-rule" style="margin-top:32px;"></div>
+        <p style="margin-top:24px; font-size:0.9rem; color:var(--slate-300); line-height:1.85;">
+          The Chosen Talent Solutions was founded on a single conviction: that South Africa's most demanding organisations deserve a talent acquisition partner that thinks strategically, sources precisely, and holds itself accountable to outcomes — not activity.
+        </p>
+      </div>
+      <div class="positioning-pillars reveal reveal-delay-2">
+        <div class="pillar active" onclick="setActivePillar(this)">
+          <div class="pillar-num">01 / PRECISION</div>
+          <div class="pillar-title">Precision Sourcing Intelligence</div>
+          <div class="pillar-body">We don't post and pray. Every mandate begins with talent mapping — identifying who exists in the market, where they are, what they earn, and what would move them.</div>
+        </div>
+        <div class="pillar" onclick="setActivePillar(this)">
+          <div class="pillar-num">02 / EVALUATION</div>
+          <div class="pillar-title">Structured Candidate Evaluation</div>
+          <div class="pillar-body">Four-dimensional assessment covering technical competency, behavioural alignment, commercial viability and credential verification — before any introduction is made.</div>
+        </div>
+        <div class="pillar" onclick="setActivePillar(this)">
+          <div class="pillar-num">03 / PARTNERSHIP</div>
+          <div class="pillar-title">Partnership Accountability</div>
+          <div class="pillar-body">We operate as an extension of your talent function. Our success-based fee model means our incentives are perfectly aligned with yours — we earn when you hire right.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ INTELLIGENCE DASHBOARD ═══════ -->
+<section id="intelligence">
+  <div class="container">
+    <div class="intel-header reveal">
+      <div class="section-label">Workforce Intelligence</div>
+      <h2 class="section-title">Talent Market <strong>Command Centre</strong></h2>
+    </div>
+    <div class="intel-grid">
+
+      <!-- Scarcity Index -->
+      <div class="glass intel-card reveal">
+        <div class="intel-card-label">Critical Skills Scarcity Index</div>
+        <div class="intel-card-title">South Africa 2025</div>
+        <div class="scarcity-list">
+          <div class="scarcity-item">
+            <div class="scarcity-header"><span>AI & Machine Learning</span><span class="scarcity-pct">94%</span></div>
+            <div class="scarcity-track"><div class="scarcity-fill" style="--w:94%"></div></div>
+          </div>
+          <div class="scarcity-item">
+            <div class="scarcity-header"><span>Cybersecurity</span><span class="scarcity-pct">91%</span></div>
+            <div class="scarcity-track"><div class="scarcity-fill" style="--w:91%"></div></div>
+          </div>
+          <div class="scarcity-item">
+            <div class="scarcity-header"><span>Mining Engineering</span><span class="scarcity-pct">88%</span></div>
+            <div class="scarcity-track"><div class="scarcity-fill" style="--w:88%"></div></div>
+          </div>
+          <div class="scarcity-item">
+            <div class="scarcity-header"><span>Risk & Compliance</span><span class="scarcity-pct">82%</span></div>
+            <div class="scarcity-track"><div class="scarcity-fill" style="--w:82%"></div></div>
+          </div>
+          <div class="scarcity-item">
+            <div class="scarcity-header"><span>Legal Counsel</span><span class="scarcity-pct">79%</span></div>
+            <div class="scarcity-track"><div class="scarcity-fill" style="--w:79%"></div></div>
+          </div>
+          <div class="scarcity-item">
+            <div class="scarcity-header"><span>CFO / Finance Leadership</span><span class="scarcity-pct">76%</span></div>
+            <div class="scarcity-track"><div class="scarcity-fill" style="--w:76%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hiring Velocity -->
+      <div class="glass intel-card reveal reveal-delay-2">
+        <div class="intel-card-label">Hiring Velocity Index</div>
+        <div class="intel-card-title">Time-to-Fill Trends</div>
+        <div style="font-size:0.75rem; color:var(--slate-500); margin-bottom:8px; font-family:var(--font-mono);">Q1 — Q4 2025 · Specialist Roles</div>
+        <div class="velocity-chart" id="velChart">
+          <div class="vel-bar" data-h="45"></div>
+          <div class="vel-bar" data-h="60"></div>
+          <div class="vel-bar" data-h="40"></div>
+          <div class="vel-bar" data-h="75"></div>
+          <div class="vel-bar" data-h="55"></div>
+          <div class="vel-bar" data-h="90"></div>
+          <div class="vel-bar" data-h="70"></div>
+          <div class="vel-bar" data-h="85"></div>
+          <div class="vel-bar" data-h="65"></div>
+          <div class="vel-bar" data-h="95"></div>
+          <div class="vel-bar" data-h="80"></div>
+          <div class="vel-bar active" data-h="100"></div>
+        </div>
+        <div style="font-size:0.7rem; color:var(--slate-500); margin-top:12px; font-family:var(--font-mono);">
+          Average time-to-fill rising <span style="color:var(--gold-400)">+28%</span> for specialist roles in 2025 — validating the strategic-partner approach.
+        </div>
+      </div>
+
+      <!-- Demand Heatmap -->
+      <div class="glass intel-card wide reveal reveal-delay-1">
+        <div class="intel-card-label">Sector Demand Heatmap</div>
+        <div class="intel-card-title">Critical Skills Demand by Function</div>
+        <div class="demand-grid">
+          <div class="demand-cell" style="background:rgba(201,168,76,0.8);"><span>96</span>AI / ML Eng.</div>
+          <div class="demand-cell" style="background:rgba(201,168,76,0.65);"><span>89</span>DevOps</div>
+          <div class="demand-cell" style="background:rgba(201,168,76,0.55);"><span>84</span>Data Eng.</div>
+          <div class="demand-cell" style="background:rgba(201,168,76,0.45);"><span>78</span>FullStack Dev</div>
+          <div class="demand-cell" style="background:rgba(93,140,190,0.75);"><span>91</span>Compliance</div>
+          <div class="demand-cell" style="background:rgba(93,140,190,0.6);"><span>85</span>Risk Mgmt</div>
+          <div class="demand-cell" style="background:rgba(93,140,190,0.48);"><span>79</span>Actuarial</div>
+          <div class="demand-cell" style="background:rgba(93,140,190,0.38);"><span>72</span>Treasury</div>
+          <div class="demand-cell" style="background:rgba(150,190,120,0.7);"><span>88</span>Mining Eng.</div>
+          <div class="demand-cell" style="background:rgba(150,190,120,0.55);"><span>81</span>Geologist</div>
+          <div class="demand-cell" style="background:rgba(150,190,120,0.44);"><span>75</span>Safety Off.</div>
+          <div class="demand-cell" style="background:rgba(150,190,120,0.33);"><span>69</span>Env. Spec.</div>
+          <div class="demand-cell" style="background:rgba(190,140,93,0.7);"><span>83</span>Legal Cnsl</div>
+          <div class="demand-cell" style="background:rgba(190,140,93,0.55);"><span>77</span>Corp. Law</div>
+          <div class="demand-cell" style="background:rgba(190,140,93,0.44);"><span>71</span>Gov. Risk</div>
+          <div class="demand-cell" style="background:rgba(190,140,93,0.33);"><span>64</span>Reg. Affairs</div>
+        </div>
+      </div>
+
+      <!-- Market Insight -->
+      <div class="glass intel-card reveal reveal-delay-3">
+        <div class="intel-card-label">Market Intelligence Signal</div>
+        <div class="big-stat">68%</div>
+        <div class="stat-caption">of critical skills hires in South Africa are filled by headhunting passive candidates — not through job boards or active applications.</div>
+        <div style="margin-top:20px; padding:16px; background:rgba(201,168,76,0.04); border:1px solid var(--glass-border);">
+          <div style="font-family:var(--font-mono); font-size:0.58rem; color:var(--gold-500); margin-bottom:8px; letter-spacing:0.15em; text-transform:uppercase;">Implication</div>
+          <div style="font-size:0.78rem; color:var(--slate-300); line-height:1.6;">If your hiring strategy relies on inbound applications, you are operating with access to only <span style="color:var(--gold-400)">32%</span> of the available talent pool.</div>
+        </div>
+      </div>
+
+      <!-- Forecasting -->
+      <div class="glass intel-card reveal reveal-delay-2">
+        <div class="intel-card-label">Workforce Forecasting</div>
+        <div class="intel-card-title">5-Year Critical Skills Outlook</div>
+        <div class="trend-line">
+          <svg class="trend-svg" viewBox="0 0 280 80" fill="none">
+            <defs>
+              <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c9a84c" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#c9a84c" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M 0 70 C 40 65, 60 55, 90 45 C 120 35, 150 30, 190 20 C 210 14, 240 10, 280 5"
+              stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+            <path d="M 0 70 C 40 65, 60 55, 90 45 C 120 35, 150 30, 190 20 C 210 14, 240 10, 280 5 L 280 80 L 0 80 Z"
+              fill="url(#trendGrad)"/>
+            <circle cx="280" cy="5" r="4" fill="#c9a84c"/>
+          </svg>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;">
+          <div style="padding:12px; border:1px solid var(--glass-border);">
+            <div style="font-family:var(--font-mono); font-size:0.55rem; color:var(--gold-500); margin-bottom:4px; letter-spacing:0.15em;">PROJECTED GAP</div>
+            <div style="font-family:var(--font-display); font-size:1.5rem; color:var(--gold-400);">+43%</div>
+            <div style="font-size:0.7rem; color:var(--slate-300);">Skills shortage widening by 2029</div>
+          </div>
+          <div style="padding:12px; border:1px solid var(--glass-border);">
+            <div style="font-family:var(--font-mono); font-size:0.55rem; color:var(--gold-500); margin-bottom:4px; letter-spacing:0.15em;">AI IMPACT</div>
+            <div style="font-family:var(--font-display); font-size:1.5rem; color:var(--gold-400);">2.4×</div>
+            <div style="font-size:0.7rem; color:var(--slate-300);">Demand multiplier for AI-adjacent roles</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ INDUSTRIES ═══════ -->
+<section id="industries">
+  <div class="container">
+    <div class="reveal" style="margin-bottom:40px;">
+      <div class="section-label">Sector Intelligence</div>
+      <h2 class="section-title">Industry <strong>Practice Areas</strong></h2>
+    </div>
+    <div class="industries-tabs reveal">
+      <div class="industry-tab active" onclick="switchIndustry('mining', this)">Mining & Resources</div>
+      <div class="industry-tab" onclick="switchIndustry('banking', this)">Banking & Financial</div>
+      <div class="industry-tab" onclick="switchIndustry('tech', this)">Technology & Digital</div>
+      <div class="industry-tab" onclick="switchIndustry('legal', this)">Legal & Governance</div>
+    </div>
+    <div class="industry-panels">
+      <!-- Mining -->
+      <div class="industry-panel active" id="panel-mining">
+        <div class="industry-info">
+          <div class="industry-icon">⛏</div>
+          <div class="industry-name">Mining & Natural Resources</div>
+          <div class="industry-subtitle">Executive · Technical · Operational</div>
+          <p class="industry-desc">South Africa's mining sector faces a generational talent challenge. Senior engineers and geologists are retiring faster than the pipeline replaces them. We provide executive and technical search capability specifically built for the complexities of this environment — from underground operations to corporate boardrooms.</p>
+          <div class="intel-tags">
+            <span class="intel-tag">Mining Engineers</span>
+            <span class="intel-tag">Rock Mechanics</span>
+            <span class="intel-tag">Geologists</span>
+            <span class="intel-tag">Mine Managers</span>
+            <span class="intel-tag">Safety Officers</span>
+            <span class="intel-tag">Environmental</span>
+            <span class="intel-tag">C-Suite Search</span>
+          </div>
+        </div>
+        <div class="industry-intel">
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Talent Scarcity Rating</div>
+            <div class="intel-panel-value">Critical</div>
+            <div class="intel-panel-note">Engineering vacancies consistently outpace graduate output by a ratio of 3:1 across the sector.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Avg. Time-to-Fill · Senior Roles</div>
+            <div class="intel-panel-value">74 Days</div>
+            <div class="intel-panel-note">Without strategic sourcing, typical vacancy durations exceed 90 days for specialist roles.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Primary Workforce Risk</div>
+            <div class="intel-panel-value">Succession Gaps</div>
+            <div class="intel-panel-note">40% of experienced mining engineers in SA are projected to retire within the next 8 years.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Our Approach</div>
+            <div class="intel-panel-value">Headhunting + Mapping</div>
+            <div class="intel-panel-note">We proactively map talent across active mines, engineering firms and consulting houses — before the vacancy opens.</div>
+          </div>
+        </div>
+      </div>
+      <!-- Banking -->
+      <div class="industry-panel" id="panel-banking">
+        <div class="industry-info">
+          <div class="industry-icon">🏦</div>
+          <div class="industry-name">Banking & Financial Services</div>
+          <div class="industry-subtitle">Executive · Risk · Compliance · Technology</div>
+          <p class="industry-desc">South Africa's financial sector is navigating accelerating regulatory complexity, digital transformation and an increasingly globalised talent market. We source professionals who combine deep technical competence with the regulatory literacy that major financial institutions demand.</p>
+          <div class="intel-tags">
+            <span class="intel-tag">CFO / Finance Leadership</span>
+            <span class="intel-tag">Risk Management</span>
+            <span class="intel-tag">Compliance Officers</span>
+            <span class="intel-tag">Actuaries</span>
+            <span class="intel-tag">Credit Risk</span>
+            <span class="intel-tag">Treasury</span>
+            <span class="intel-tag">FinTech Leadership</span>
+          </div>
+        </div>
+        <div class="industry-intel">
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Talent Scarcity Rating</div>
+            <div class="intel-panel-value">High</div>
+            <div class="intel-panel-note">Qualified risk and compliance professionals remain significantly undersupplied relative to demand from regulated entities.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Fastest Growing Function</div>
+            <div class="intel-panel-value">FinTech / AI</div>
+            <div class="intel-panel-note">Demand for professionals at the intersection of financial services and AI/data is growing at double-digit rates annually.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Regulatory Pressure</div>
+            <div class="intel-panel-value">Elevated</div>
+            <div class="intel-panel-note">Evolving FSCA and SARB requirements continue to drive demand for compliance and governance professionals.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Our Approach</div>
+            <div class="intel-panel-value">Network Intelligence</div>
+            <div class="intel-panel-note">We maintain active talent maps across the major banks, insurers and investment houses — enabling fast, targeted introductions.</div>
+          </div>
+        </div>
+      </div>
+      <!-- Tech -->
+      <div class="industry-panel" id="panel-tech">
+        <div class="industry-info">
+          <div class="industry-icon">⚡</div>
+          <div class="industry-name">Technology & Digital</div>
+          <div class="industry-subtitle">Software · Cloud · AI · Cybersecurity</div>
+          <p class="industry-desc">The South African technology talent market is characterised by extreme scarcity at every level above graduate entry. AI, cloud and cybersecurity professionals are the most contested. We deploy specialist sourcing intelligence to reach technologists who aren't responding to job ads — because they don't need to.</p>
+          <div class="intel-tags">
+            <span class="intel-tag">Software Engineers</span>
+            <span class="intel-tag">DevOps / Cloud</span>
+            <span class="intel-tag">AI / ML Engineers</span>
+            <span class="intel-tag">Cybersecurity</span>
+            <span class="intel-tag">Data Engineering</span>
+            <span class="intel-tag">CTO / CTIO</span>
+            <span class="intel-tag">Scrum / Agile</span>
+          </div>
+        </div>
+        <div class="industry-intel">
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Talent Scarcity Rating</div>
+            <div class="intel-panel-value">Critical+</div>
+            <div class="intel-panel-note">AI engineers, cybersecurity specialists and senior architects are the most scarce professionals in the South African market today.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Key Market Dynamic</div>
+            <div class="intel-panel-value">Global Competition</div>
+            <div class="intel-panel-note">SA tech talent is actively targeted by remote-first global employers, requiring a compelling, fast and differentiated hiring process.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Passive Candidate Ratio</div>
+            <div class="intel-panel-value">73%</div>
+            <div class="intel-panel-note">Of senior tech professionals are passive — unreachable via job boards but accessible through strategic headhunting.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Our Approach</div>
+            <div class="intel-panel-value">Deep LinkedIn Intelligence</div>
+            <div class="intel-panel-note">Boolean sourcing, GitHub mapping, community network activation and AI-assisted talent identification.</div>
+          </div>
+        </div>
+      </div>
+      <!-- Legal -->
+      <div class="industry-panel" id="panel-legal">
+        <div class="industry-info">
+          <div class="industry-icon">⚖</div>
+          <div class="industry-name">Legal & Governance</div>
+          <div class="industry-subtitle">Counsel · Compliance · Regulatory</div>
+          <p class="industry-desc">The combination of South Africa's complex regulatory landscape and growing governance requirements has created sustained demand for qualified legal and compliance professionals. We serve listed entities, professional services firms and highly regulated corporate environments with discretion and precision.</p>
+          <div class="intel-tags">
+            <span class="intel-tag">Legal Counsel</span>
+            <span class="intel-tag">Corporate Lawyers</span>
+            <span class="intel-tag">Compliance Officers</span>
+            <span class="intel-tag">Company Secretary</span>
+            <span class="intel-tag">Governance Risk</span>
+            <span class="intel-tag">Regulatory Affairs</span>
+          </div>
+        </div>
+        <div class="industry-intel">
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Talent Scarcity Rating</div>
+            <div class="intel-panel-value">High</div>
+            <div class="intel-panel-note">Experienced legal counsel combining commercial acumen with South African regulatory knowledge remains in short supply.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Strongest Demand Area</div>
+            <div class="intel-panel-value">Compliance + Tech</div>
+            <div class="intel-panel-note">Legal professionals with technology sector experience and data protection expertise command significant premiums.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">POPIA Demand Driver</div>
+            <div class="intel-panel-value">Elevated</div>
+            <div class="intel-panel-note">POPIA compliance obligations continue to drive demand for specialised privacy law and governance counsel.</div>
+          </div>
+          <div class="intel-panel glass">
+            <div class="intel-panel-label">Our Approach</div>
+            <div class="intel-panel-value">Confidential Search</div>
+            <div class="intel-panel-note">Legal placements are conducted with the discretion expected in this profession — no advertised roles, no broadcast approaches.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ METHODOLOGY ═══════ -->
+<section id="methodology">
+  <div class="container">
+    <div class="reveal" style="margin-bottom:16px;">
+      <div class="section-label">Search Methodology</div>
+      <h2 class="section-title">Six Stages of <strong>Precision Search</strong></h2>
+      <p class="section-sub" style="margin-top:16px;">Our methodology is not a process chart. It is a discipline — executed with the same rigour on every mandate regardless of seniority, sector or complexity.</p>
+    </div>
+    <div class="method-timeline">
+      <div class="method-steps" id="methodSteps">
+        <div class="method-step active" onclick="toggleStep(this)">
+          <div class="step-indicator">
+            <div class="step-num">01</div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-content reveal reveal-delay-1">
+            <div class="step-tag">Stage One</div>
+            <div class="step-title">Client Consultation & Brief</div>
+            <div class="step-body">We begin with an in-depth engagement to understand the role, the organisation's culture, reporting structures and the outcomes expected from a successful hire. We challenge the brief where necessary — because an incomplete brief produces an incomplete search.</div>
+            <div class="step-detail">
+              <div class="step-detail-item">In-depth stakeholder interviews</div>
+              <div class="step-detail-item">Competency framework development</div>
+              <div class="step-detail-item">Salary benchmarking review</div>
+              <div class="step-detail-item">Timeline and KPI agreement</div>
+            </div>
+          </div>
+        </div>
+        <div class="method-step" onclick="toggleStep(this)">
+          <div class="step-indicator">
+            <div class="step-num">02</div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-content reveal reveal-delay-2">
+            <div class="step-tag">Stage Two</div>
+            <div class="step-title">Talent Mapping & Market Intelligence</div>
+            <div class="step-body">Before sourcing begins, we map the available talent landscape — identifying where target candidates are employed, their likely compensation expectations and the barriers to their movement. This intelligence shapes the entire search strategy.</div>
+            <div class="step-detail">
+              <div class="step-detail-item">LinkedIn talent mapping</div>
+              <div class="step-detail-item">Competitor employer analysis</div>
+              <div class="step-detail-item">Compensation market scan</div>
+              <div class="step-detail-item">Candidate availability profiling</div>
+            </div>
+          </div>
+        </div>
+        <div class="method-step" onclick="toggleStep(this)">
+          <div class="step-indicator">
+            <div class="step-num">03</div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-content reveal reveal-delay-3">
+            <div class="step-tag">Stage Three</div>
+            <div class="step-title">Targeted Sourcing & Headhunting</div>
+            <div class="step-body">We activate our sourcing strategy across professional networks, referral channels and proprietary databases — with a specific emphasis on passive candidates not actively seeking roles. The best candidates are rarely applying anywhere.</div>
+            <div class="step-detail">
+              <div class="step-detail-item">Boolean & X-Ray search</div>
+              <div class="step-detail-item">Direct headhunting outreach</div>
+              <div class="step-detail-item">Referral network activation</div>
+              <div class="step-detail-item">Proprietary database mining</div>
+            </div>
+          </div>
+        </div>
+        <div class="method-step" onclick="toggleStep(this)">
+          <div class="step-indicator">
+            <div class="step-num">04</div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-content reveal reveal-delay-4">
+            <div class="step-tag">Stage Four</div>
+            <div class="step-title">Structured Screening & Evaluation</div>
+            <div class="step-body">Each candidate is assessed through a structured competency interview covering technical capability, behavioural indicators and role alignment. Reference verification and credential checks are conducted where role-critical. You receive a considered profile — not a forwarded CV.</div>
+            <div class="step-detail">
+              <div class="step-detail-item">STAR behavioural interview</div>
+              <div class="step-detail-item">Technical competency probing</div>
+              <div class="step-detail-item">Motivation & culture alignment</div>
+              <div class="step-detail-item">Reference & credential check</div>
+            </div>
+          </div>
+        </div>
+        <div class="method-step" onclick="toggleStep(this)">
+          <div class="step-indicator">
+            <div class="step-num">05</div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-content reveal reveal-delay-5">
+            <div class="step-tag">Stage Five</div>
+            <div class="step-title">Shortlist Presentation</div>
+            <div class="step-body">Clients receive a concise shortlist — typically three to five candidates — accompanied by a written intelligence brief for each, mapping competencies directly to the role requirements. No padding. No volume. Every candidate we present is one we would personally recommend.</div>
+            <div class="step-detail">
+              <div class="step-detail-item">Written candidate intelligence brief</div>
+              <div class="step-detail-item">Competency-to-brief mapping</div>
+              <div class="step-detail-item">Strengths and risk flags noted</div>
+              <div class="step-detail-item">Recommended interview priority</div>
+            </div>
+          </div>
+        </div>
+        <div class="method-step" onclick="toggleStep(this)">
+          <div class="step-indicator">
+            <div class="step-num">06</div>
+            <div class="step-connector" style="display:none;"></div>
+          </div>
+          <div class="step-content reveal reveal-delay-6">
+            <div class="step-tag">Stage Six</div>
+            <div class="step-title">Interview Coordination & Offer Management</div>
+            <div class="step-body">We manage the full process through interview scheduling, debrief facilitation, offer negotiation and onboarding alignment. We remain engaged post-placement throughout the guarantee period — ensuring no hire is lost after the commitment is made.</div>
+            <div class="step-detail">
+              <div class="step-detail-item">Interview logistics management</div>
+              <div class="step-detail-item">Offer negotiation support</div>
+              <div class="step-detail-item">Counter-offer risk management</div>
+              <div class="step-detail-item">60-day post-placement support</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SERVICES ═══════ -->
+<section id="services">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Talent Solutions</div>
+      <h2 class="section-title">What We <strong>Deliver</strong></h2>
+    </div>
+    <div class="services-grid">
+      <div class="glass service-card reveal reveal-delay-1">
+        <div class="service-num">01 / RETAINED</div>
+        <div class="service-icon">🎯</div>
+        <div class="service-title">Executive Search</div>
+        <div class="service-body">Retained or engaged search for C-suite, Director and Senior Management appointments. Discreet, comprehensive and delivered with full talent market mapping.</div>
+      </div>
+      <div class="glass service-card reveal reveal-delay-2">
+        <div class="service-num">02 / CONTINGENCY</div>
+        <div class="service-icon">⚡</div>
+        <div class="service-title">Specialist Recruitment</div>
+        <div class="service-body">Contingency-based placement for mid-to-senior technical and professional roles where speed and quality of shortlist are simultaneously critical.</div>
+      </div>
+      <div class="glass service-card reveal reveal-delay-3">
+        <div class="service-num">03 / ADVISORY</div>
+        <div class="service-icon">📊</div>
+        <div class="service-title">Talent Market Advisory</div>
+        <div class="service-body">Compensation benchmarking, talent availability assessments and competitive intelligence reports to inform your broader human capital and workforce strategy.</div>
+      </div>
+      <div class="glass service-card reveal reveal-delay-4">
+        <div class="service-num">04 / PIPELINE</div>
+        <div class="service-icon">🔄</div>
+        <div class="service-title">Talent Pipeline Development</div>
+        <div class="service-body">Proactive talent pooling for organisations anticipating growth or succession requirements — building your bench before the vacancy exists.</div>
+      </div>
+      <div class="glass service-card reveal reveal-delay-5">
+        <div class="service-num">05 / PROJECT</div>
+        <div class="service-icon">🏗</div>
+        <div class="service-title">Project-Based Hiring</div>
+        <div class="service-body">Structured recruitment support for high-volume mandates, team builds or business expansion projects requiring multiple placements within defined timelines.</div>
+      </div>
+      <div class="glass service-card reveal reveal-delay-6">
+        <div class="service-num">06 / INTERIM</div>
+        <div class="service-icon">🔑</div>
+        <div class="service-title">Contract & Interim Placement</div>
+        <div class="service-body">Access to experienced interim professionals for business-critical gaps — executives, specialists and project leads available on short notice for defined periods.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ ASSESSMENT FRAMEWORK ═══════ -->
+<section id="framework">
+  <div class="container">
+    <div class="reveal" style="margin-bottom:16px;">
+      <div class="section-label">Candidate Intelligence</div>
+      <h2 class="section-title">The Assessment <strong>Framework</strong></h2>
+      <p class="section-sub" style="margin-top:16px;">Every candidate we present has been assessed across four dimensions. What you receive is not a CV — it is an intelligence brief.</p>
+    </div>
+    <div class="framework-grid">
+      <div class="framework-col f1 reveal reveal-delay-1">
+        <div class="framework-col-top"></div>
+        <div class="framework-col-inner">
+          <div class="framework-num">01</div>
+          <div class="framework-title">Technical Competency Assessment</div>
+          <ul class="framework-items">
+            <li>Role-specific technical screening against competency benchmarks</li>
+            <li>Depth vs. breadth of technical knowledge evaluated</li>
+            <li>Qualification and certification verification</li>
+            <li>Practical or case-study evaluation where applicable</li>
+          </ul>
+        </div>
+      </div>
+      <div class="framework-col f2 reveal reveal-delay-2">
+        <div class="framework-col-top"></div>
+        <div class="framework-col-inner">
+          <div class="framework-num">02</div>
+          <div class="framework-title">Behavioural & Motivational Profiling</div>
+          <ul class="framework-items">
+            <li>Structured STAR-based behavioural interview</li>
+            <li>Cultural and values alignment assessment</li>
+            <li>Career motivation and trajectory analysis</li>
+            <li>Leadership and communication style evaluation</li>
+          </ul>
+        </div>
+      </div>
+      <div class="framework-col f3 reveal reveal-delay-3">
+        <div class="framework-col-top"></div>
+        <div class="framework-col-inner">
+          <div class="framework-num">03</div>
+          <div class="framework-title">Commercial & Compensation Alignment</div>
+          <ul class="framework-items">
+            <li>Package expectations benchmarked against market data</li>
+            <li>Total CTC alignment to client budget confirmed</li>
+            <li>Non-financial motivators and deal-breakers identified</li>
+            <li>Notice period and availability timeline confirmed</li>
+          </ul>
+        </div>
+      </div>
+      <div class="framework-col f4 reveal reveal-delay-4">
+        <div class="framework-col-top"></div>
+        <div class="framework-col-inner">
+          <div class="framework-num">04</div>
+          <div class="framework-title">Reference & Credential Verification</div>
+          <ul class="framework-items">
+            <li>Professional references from former direct managers</li>
+            <li>Qualification verification for role-critical credentials</li>
+            <li>Employment history validated, gaps explored</li>
+            <li>Professional reputation assessed via network channels</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FOUNDER ═══════ -->
+<section id="founder">
+  <div class="container">
+    <div class="founder-grid">
+      <div class="founder-left reveal">
+        <div class="founder-avatar">
+          <div class="founder-avatar-letter">K</div>
+          <div class="founder-avatar-accent"></div>
+        </div>
+        <div class="founder-name">Kelebohile Mokoena</div>
+        <div class="founder-title">Founder & Lead Consultant · Sandton, Johannesburg</div>
+      </div>
+      <div class="founder-right">
+        <div class="section-label reveal">Leadership</div>
+        <h2 class="section-title reveal" style="margin-bottom:24px;">Talent Strategist.<br><strong>Intelligence-Led.</strong></h2>
+        <p class="founder-bio reveal reveal-delay-1">
+          Kelebohile Mokoena brings over <strong>seven years of progressive experience</strong> in human resources, talent acquisition and recruitment operations across South Africa's corporate and financial services environments. Her career has been defined by a rare and deliberate combination: <strong>operational recruitment excellence</strong> and a forward-looking commitment to workforce intelligence, HR technology and the future of talent strategy.
+        </p>
+        <div class="competencies reveal reveal-delay-2">
+          <div class="competency">
+            <div class="comp-num">01</div>
+            <div class="comp-content">
+              <div class="comp-title">Specialist Technical Recruitment</div>
+              <div class="comp-body">Extensive delivery across complex technology, finance and operational roles spanning BPO, financial services and corporate environments — with a track record in scarce-skills mandates.</div>
+            </div>
+          </div>
+          <div class="competency">
+            <div class="comp-num">02</div>
+            <div class="comp-content">
+              <div class="comp-title">HR Technology Innovation</div>
+              <div class="comp-body">Independently designed and deployed AI-powered talent tools including attrition intelligence platforms, recruitment automation systems and virtual onboarding experiences — building the future of talent function from first principles.</div>
+            </div>
+          </div>
+          <div class="competency">
+            <div class="comp-num">03</div>
+            <div class="comp-content">
+              <div class="comp-title">Talent Strategy & Intelligence</div>
+              <div class="comp-body">Practitioner-level understanding of talent market dynamics, candidate behaviour and the human capital priorities facing South African organisations — grounded in operational reality, not theory.</div>
+            </div>
+          </div>
+          <div class="competency">
+            <div class="comp-num">04</div>
+            <div class="comp-content">
+              <div class="comp-title">Operational Excellence</div>
+              <div class="comp-body">Proven track record managing end-to-end recruitment processes across high-volume and specialist environments with rigour, speed and genuine care for candidate experience.</div>
+            </div>
+          </div>
+        </div>
+        <div class="founder-innovations reveal reveal-delay-3">
+          <div class="innov-label">Innovation Portfolio</div>
+          <div class="innov-list">
+            <div class="innov-item">
+              <div class="innov-dot"></div>
+              <div class="innov-text"><strong>TalentSphere OS</strong> — AI-powered gamified recruitment automation platform built on Bubble, Make and Airtable; presented to senior leadership.</div>
+            </div>
+            <div class="innov-item">
+              <div class="innov-dot"></div>
+              <div class="innov-text"><strong>Nutun AI Talent & Attrition Intelligence Assistant</strong> — Browser-based HRBP dashboard with exit chat interface, attrition prediction and recruitment insights engine.</div>
+            </div>
+            <div class="innov-item">
+              <div class="innov-dot"></div>
+              <div class="innov-text"><strong>Recruitment KPI Dashboard</strong> — Weighted performance system for seven-person recruitment teams with automated categorisation and radar chart visualisation.</div>
+            </div>
+            <div class="innov-item">
+              <div class="innov-dot"></div>
+              <div class="innov-text"><strong>K3 Intelligence™</strong> — AI-driven simulation-based hiring platform replacing CV screening with the Performance Identity Model (PIM).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ PORTFOLIO ═══════ -->
+<section id="portfolio">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Innovation Portfolio</div>
+      <h2 class="section-title">Beyond Recruitment.<br><strong>Workforce Technology.</strong></h2>
+      <p class="section-sub" style="margin-top:16px;">These are the tools we have built — proof that we think about talent at a systems level, not a transactional one.</p>
+    </div>
+    <div class="portfolio-grid">
+      <div class="portfolio-card reveal reveal-delay-1">
+        <div class="pc-header">
+          <div class="pc-num">01 / PLATFORM</div>
+          <div class="pc-title">TalentSphere OS</div>
+          <div class="pc-sub">AI-Powered Recruitment Automation</div>
+        </div>
+        <div class="pc-body">
+          <p class="pc-desc">An AI-driven gamified recruitment automation system designed to eliminate bias and accelerate time-to-hire. Built on Bubble, Make and Airtable with role-specific simulation assessments scored through the Performance Identity Model™.</p>
+          <div class="pc-features">
+            <span class="pc-feature">AI Screening</span>
+            <span class="pc-feature">Gamified Assessment</span>
+            <span class="pc-feature">Performance Identity Model</span>
+            <span class="pc-feature">Automation Engine</span>
+          </div>
+          <div class="pc-link">View Concept <span>→</span></div>
+        </div>
+      </div>
+      <div class="portfolio-card reveal reveal-delay-2">
+        <div class="pc-header" style="background: linear-gradient(135deg, #0d2444, #1a3a60);">
+          <div class="pc-num">02 / INTELLIGENCE</div>
+          <div class="pc-title">Attrition Intelligence Assistant</div>
+          <div class="pc-sub">HRBP Dashboard · Exit Analytics</div>
+        </div>
+        <div class="pc-body">
+          <p class="pc-desc">A fully interactive browser-based intelligence platform covering exit chat interfaces, HRBP dashboards and recruitment insights screens. Designed for live demonstration with senior HR leadership to drive data-informed retention decisions.</p>
+          <div class="pc-features">
+            <span class="pc-feature">Exit Chat AI</span>
+            <span class="pc-feature">Attrition Prediction</span>
+            <span class="pc-feature">HRBP Dashboard</span>
+            <span class="pc-feature">Recruitment Insights</span>
+          </div>
+          <div class="pc-link">View Concept <span>→</span></div>
+        </div>
+      </div>
+      <div class="portfolio-card reveal reveal-delay-3">
+        <div class="pc-header" style="background: linear-gradient(135deg, #0d1e30, #1a3222);">
+          <div class="pc-num">03 / ANALYTICS</div>
+          <div class="pc-title">Recruitment KPI Engine</div>
+          <div class="pc-sub">Performance Intelligence · Team Analytics</div>
+        </div>
+        <div class="pc-body">
+          <p class="pc-desc">A weighted performance scoring system for recruitment teams, featuring automated categorisation across five performance dimensions, radar chart visualisation and a manager reporting view — transforming team performance from intuition to intelligence.</p>
+          <div class="pc-features">
+            <span class="pc-feature">Weighted KPI Scoring</span>
+            <span class="pc-feature">Radar Visualisation</span>
+            <span class="pc-feature">Manager Reporting</span>
+            <span class="pc-feature">Auto Categorisation</span>
+          </div>
+          <div class="pc-link">View Concept <span>→</span></div>
+        </div>
+      </div>
+      <div class="portfolio-card reveal reveal-delay-4">
+        <div class="pc-header" style="background: linear-gradient(135deg, #1a1a2e, #2d1a40);">
+          <div class="pc-num">04 / INNOVATION</div>
+          <div class="pc-title">K3 Intelligence™</div>
+          <div class="pc-sub">Simulation-Based Hiring · Performance Identity Model</div>
+        </div>
+        <div class="pc-body">
+          <p class="pc-desc">A conceptual AI-driven hiring platform that replaces CV-based screening with immersive role simulations scored through the Performance Identity Model™ — identifying future performance, not past credentials. Built with Framer, Tally, Airtable and Make.</p>
+          <div class="pc-features">
+            <span class="pc-feature">CV-Free Hiring</span>
+            <span class="pc-feature">Role Simulations</span>
+            <span class="pc-feature">PIM Scoring</span>
+            <span class="pc-feature">No-Code Architecture</span>
+          </div>
+          <div class="pc-link">View Concept <span>→</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ COMMERCIAL ═══════ -->
+<section id="commercial">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Commercial Model</div>
+      <h2 class="section-title">Aligned Incentives.<br><strong>Outcome-Based.</strong></h2>
+      <p class="section-sub" style="margin-top:16px;">We operate exclusively on a success-based model. You pay nothing until a candidate commences employment. Our fee is our commitment.</p>
+    </div>
+    <div class="commercial-grid">
+      <div class="glass fee-card reveal reveal-delay-1">
+        <div class="fee-pct">12%</div>
+        <div class="fee-label">Recruitment Fee · Operational</div>
+        <div class="fee-title">Operational Roles</div>
+        <div class="fee-desc">Applicable to BPO, collections, debt review, contact centre and operational management appointments.</div>
+        <ul class="fee-scope">
+          <li>High-volume operational environments</li>
+          <li>BPO and financial services operations</li>
+          <li>Collections and debt management specialists</li>
+          <li>Team Leader and Supervisor placements</li>
+        </ul>
+      </div>
+      <div class="glass fee-card reveal reveal-delay-2">
+        <div class="fee-pct">15%</div>
+        <div class="fee-label">Recruitment Fee · Specialist</div>
+        <div class="fee-title">Specialist & Senior Roles</div>
+        <div class="fee-desc">Applicable to all technical, professional and senior management appointments across our four core practice areas.</div>
+        <ul class="fee-scope">
+          <li>Technology and software engineering roles</li>
+          <li>Finance, accounting and risk leadership</li>
+          <li>Legal, compliance and governance professionals</li>
+          <li>C-suite and executive appointments</li>
+        </ul>
+      </div>
+    </div>
+    <p class="commercial-footnote">All fees are calculated on the candidate's annual guaranteed Cost to Company (CTC) and are payable within 14 days of commencement. A 60-day candidate replacement guarantee applies to all placements.</p>
+  </div>
+</section>
+
+<!-- ═══════ PROCESS ═══════ -->
+<section id="process">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Engagement Model</div>
+      <h2 class="section-title">How We <strong>Partner With You</strong></h2>
+    </div>
+    <div class="process-steps">
+      <div class="process-step reveal reveal-delay-1">
+        <div class="process-num">1</div>
+        <div class="process-step-title">Discovery</div>
+        <div class="process-step-body">In-depth conversation to understand your organisation, priorities and requirements.</div>
+      </div>
+      <div class="process-step reveal reveal-delay-2">
+        <div class="process-num">2</div>
+        <div class="process-step-title">Terms</div>
+        <div class="process-step-body">Clear commercial agreement with no ambiguity in how we work or what you pay.</div>
+      </div>
+      <div class="process-step reveal reveal-delay-3">
+        <div class="process-num">3</div>
+        <div class="process-step-title">Brief</div>
+        <div class="process-step-body">Collaborative role brief development with defined success criteria and timelines.</div>
+      </div>
+      <div class="process-step reveal reveal-delay-4">
+        <div class="process-num">4</div>
+        <div class="process-step-title">Search</div>
+        <div class="process-step-body">Six-stage methodology activated with regular progress updates throughout.</div>
+      </div>
+      <div class="process-step reveal reveal-delay-5">
+        <div class="process-num">5</div>
+        <div class="process-step-title">Shortlist</div>
+        <div class="process-step-body">Concise, assessed shortlist with written intelligence briefs for each candidate.</div>
+      </div>
+      <div class="process-step reveal reveal-delay-6">
+        <div class="process-num">6</div>
+        <div class="process-step-title">Placement</div>
+        <div class="process-step-body">Full process management through offer, acceptance, onboarding and beyond.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ COMPLIANCE ═══════ -->
+<section id="compliance">
+  <div class="container">
+    <div class="compliance-inner">
+      <div class="compliance-left reveal">
+        <div class="section-label">Governance</div>
+        <div class="big-c">POPIA</div>
+        <p style="font-size:0.85rem; color:var(--slate-300); line-height:1.75; margin-top:16px;">
+          All candidate and client data is processed, stored and managed in full accordance with the Protection of Personal Information Act (Act 4 of 2013). Our data practices are not a compliance exercise — they are a professional standard.
+        </p>
+        <div style="margin-top:32px; padding:20px; border:1px solid var(--glass-border); background:rgba(201,168,76,0.03);">
+          <div style="font-family:var(--font-mono); font-size:0.6rem; color:var(--gold-500); letter-spacing:0.2em; margin-bottom:8px;">COMPANY REGISTRATION</div>
+          <div style="font-size:0.85rem; color:var(--slate-300);">2026/077767/07</div>
+          <div style="font-size:0.78rem; color:var(--slate-500); margin-top:4px;">Registered South African Entity</div>
+        </div>
+      </div>
+      <div class="compliance-items reveal reveal-delay-2">
+        <div class="compliance-item">
+          <div class="ci-icon">⚖</div>
+          <div><div class="ci-title">POPIA Compliance</div><div class="ci-body">Personal information is processed on a lawful basis with explicit consent where required. Data is used solely for legitimate recruitment activity and retained only as long as necessary.</div></div>
+        </div>
+        <div class="compliance-item">
+          <div class="ci-icon">🔒</div>
+          <div><div class="ci-title">Data Security</div><div class="ci-body">Candidate records are stored securely, accessible only to authorised personnel involved in the relevant assignment. No data is shared with third parties without prior consent.</div></div>
+        </div>
+        <div class="compliance-item">
+          <div class="ci-icon">🤝</div>
+          <div><div class="ci-title">Candidate Ownership</div><div class="ci-body">Candidates introduced remain under agency representation for six months from the date of introduction, regardless of the source of any subsequent communication.</div></div>
+        </div>
+        <div class="compliance-item">
+          <div class="ci-icon">🛡</div>
+          <div><div class="ci-title">Ethical Recruitment Standards</div><div class="ci-body">We operate in accordance with professional recruitment ethics — treating all candidates with dignity and never misrepresenting roles, packages or organisational culture.</div></div>
+        </div>
+        <div class="compliance-item">
+          <div class="ci-icon">🔐</div>
+          <div><div class="ci-title">Confidentiality Obligations</div><div class="ci-body">Client organisation identities are not disclosed to candidates without explicit permission. All assignments are treated with the discretion appropriate to executive-level engagements.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ CTA ═══════ -->
+<section id="cta">
+  <div class="cta-grid-bg"></div>
+  <div class="container">
+    <div class="cta-content reveal">
+      <div class="cta-eyebrow">Strategic Partnership</div>
+      <h2 class="cta-headline">
+        Let's Build<br>
+        <em>Workforce Capability</em><br>
+        Strategically.
+      </h2>
+      <p class="cta-sub">
+        If you are facing a critical hire, a succession challenge, a team build or a talent market you don't fully understand — we are the partner you need. Begin with a no-obligation consultation.
+      </p>
+      <div class="cta-actions">
+        <a href="mailto:info@thechosentalentsolutions.co.za" class="btn-primary">Initiate a Consultation</a>
+        <a href="mailto:mokoenakelebohile1@gmail.com" class="btn-outline">Direct to Founder</a>
+      </div>
+      <div class="contact-strip">
+        <div class="contact-item">
+          <span class="contact-icon">📞</span>
+          <div class="contact-text"><a href="tel:+27710592046">+27 71 059 2046</a></div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">✉</span>
+          <div class="contact-text"><a href="mailto:info@thechosentalentsolutions.co.za">info@thechosentalentsolutions.co.za</a></div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">✉</span>
+          <div class="contact-text"><a href="mailto:mokoenakelebohile1@gmail.com">mokoenakelebohile1@gmail.com</a></div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">📍</span>
+          <div class="contact-text">Sandton, Johannesburg, South Africa</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer>
+  <div class="footer-brand">The Chosen <span>Talent</span> Solutions</div>
+  <div class="footer-legal">
+    Strategic Talent Acquisition &amp; Critical Skills Partner<br>
+    Reg: 2026/077767/07 · POPIA Compliant · Sandton, Johannesburg
+  </div>
+</footer>
+
+<!-- ═══════ JAVASCRIPT ═══════ -->
+<script>
+// ─── LOADER ───────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2600);
+});
+
+// ─── CUSTOM CURSOR ────────────────────────────────────────────────────────
+const cursorDot  = document.getElementById('cursor-dot');
+const cursorRing = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursorDot.style.left = mx + 'px';
+  cursorDot.style.top  = my + 'px';
+});
+(function animCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top  = ry + 'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll(
+  'a, button, [onclick], .pillar, .industry-tab, .method-step, ' +
+  '.service-card, .portfolio-card, .fee-card, .process-step, .demand-cell, .side-dot'
+).forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+});
+
+// ─── SCROLL PROGRESS BAR ──────────────────────────────────────────────────
+const progressBar = document.getElementById('scroll-progress');
+function updateProgress() {
+  const scrollTop  = window.scrollY;
+  const docHeight  = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+}
+
+// ─── NAVBAR SCROLL ────────────────────────────────────────────────────────
+const navbar = document.getElementById('navbar');
+function handleNavbar() {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+}
+
+// ─── SIDE DOT NAVIGATOR ───────────────────────────────────────────────────
+const sideDots   = document.querySelectorAll('.side-dot');
+const sectionIds = ['hero','positioning','intelligence','industries','methodology',
+                    'services','framework','founder','portfolio','commercial',
+                    'process','compliance','cta'];
+
+function updateSideNav() {
+  const scrollMid = window.scrollY + window.innerHeight * 0.4;
+  let activeId = sectionIds[0];
+  for (const id of sectionIds) {
+    const el = document.getElementById(id);
+    if (el && el.offsetTop <= scrollMid) activeId = id;
+  }
+  sideDots.forEach(dot => {
+    dot.classList.toggle('active', dot.dataset.section === activeId);
+  });
+}
+
+// ─── PARALLAX HERO ────────────────────────────────────────────────────────
+const heroContent = document.querySelector('.hero-content');
+function handleParallax() {
+  const y = window.scrollY;
+  if (heroContent && y < window.innerHeight) {
+    heroContent.style.transform = `translateY(${y * 0.18}px)`;
+    heroContent.style.opacity   = String(Math.max(0, 1 - y / (window.innerHeight * 0.8)));
+  }
+}
+
+// ─── MASTER SCROLL HANDLER ────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  updateProgress();
+  handleNavbar();
+  updateSideNav();
+  handleParallax();
+}, { passive: true });
+
+// Initial call
+updateProgress();
+handleNavbar();
+updateSideNav();
+
+// ─── MOBILE NAV ───────────────────────────────────────────────────────────
+function toggleMobileNav() {
+  const drawer  = document.getElementById('mobileDrawer');
+  const overlay = document.getElementById('navOverlay');
+  const burger  = document.getElementById('hamburger');
+  const open    = drawer.classList.toggle('open');
+  overlay.classList.toggle('open', open);
+  burger.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+function closeMobileNav() {
+  document.getElementById('mobileDrawer').classList.remove('open');
+  document.getElementById('navOverlay').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ─── REVEAL ON SCROLL ────────────────────────────────────────────────────
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// ─── ANIMATED COUNTERS (hero metrics) ────────────────────────────────────
+function animCount(el, target) {
+  let cur = 0;
+  const suffix = target === 60 ? '-Day' : target >= 10 ? '+' : '';
+  const step   = Math.max(1, Math.ceil(target / 40));
+  const timer  = setInterval(() => {
+    cur = Math.min(cur + step, target);
+    el.textContent = cur + suffix;
+    if (cur >= target) clearInterval(timer);
+  }, 38);
+}
+const metricObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('[data-count]').forEach(el =>
+        animCount(el, parseInt(el.dataset.count))
+      );
+      metricObs.disconnect();
+    }
+  });
+}, { threshold: 0.4 });
+const heroEl = document.getElementById('hero');
+if (heroEl) metricObs.observe(heroEl);
+
+// ─── SCARCITY BARS ────────────────────────────────────────────────────────
+const barObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.scarcity-fill').forEach((bar, i) => {
+        const w = bar.style.getPropertyValue('--w') || '0%';
+        setTimeout(() => { bar.style.width = w; }, i * 80);
+      });
+      barObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.25 });
+document.querySelectorAll('.scarcity-list').forEach(el => barObs.observe(el));
+
+// ─── VELOCITY CHART ───────────────────────────────────────────────────────
+const velObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.vel-bar').forEach((bar, i) => {
+        const h = parseInt(bar.dataset.h);
+        bar.style.position   = 'relative';
+        bar.style.overflow   = 'hidden';
+        bar.style.minHeight  = '4px';
+        bar.style.background = bar.classList.contains('active')
+          ? 'rgba(201,168,76,0.12)' : 'rgba(255,255,255,0.04)';
+        const fill = document.createElement('div');
+        fill.style.cssText =
+          'position:absolute;bottom:0;left:0;right:0;height:0;' +
+          'background:linear-gradient(to top,var(--gold-500),var(--gold-300));' +
+          'border-radius:2px 2px 0 0;transition:height 1s cubic-bezier(0.16,1,0.3,1);';
+        bar.appendChild(fill);
+        setTimeout(() => {
+          bar.style.height = h + '%';
+          bar.style.transition = 'height 1.1s cubic-bezier(0.16,1,0.3,1)';
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            fill.style.height = '100%';
+          }));
+        }, i * 55);
+      });
+      velObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.25 });
+const velChart = document.getElementById('velChart');
+if (velChart) velObs.observe(velChart);
+
+// ─── DEMAND CELLS STAGGER ─────────────────────────────────────────────────
+const demandObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.demand-cell').forEach((cell, i) => {
+        cell.style.opacity   = '0';
+        cell.style.transform = 'scale(0.85)';
+        setTimeout(() => {
+          cell.style.transition = 'opacity 0.4s ease, transform 0.4s cubic-bezier(0.16,1,0.3,1)';
+          cell.style.opacity   = '1';
+          cell.style.transform = 'scale(1)';
+        }, i * 35);
+      });
+      demandObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.2 });
+document.querySelectorAll('.demand-grid').forEach(el => demandObs.observe(el));
+
+// ─── INDUSTRY TABS ────────────────────────────────────────────────────────
+function switchIndustry(id, tabEl) {
+  document.querySelectorAll('.industry-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.industry-panel').forEach(p => p.classList.remove('active'));
+  tabEl.classList.add('active');
+  const panel = document.getElementById('panel-' + id);
+  if (panel) panel.classList.add('active');
+}
+
+// ─── POSITIONING PILLARS ──────────────────────────────────────────────────
+function setActivePillar(el) {
+  document.querySelectorAll('.pillar').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ─── METHODOLOGY STEPS ───────────────────────────────────────────────────
+function toggleStep(el) {
+  const isActive = el.classList.contains('active');
+  document.querySelectorAll('.method-step').forEach(s => s.classList.remove('active'));
+  if (!isActive) el.classList.add('active');
+}
+
+// ─── ACTIVE NAV LINK HIGHLIGHT ───────────────────────────────────────────
+const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
+const navSections = [...navAnchors].map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const navObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = '#' + e.target.id;
+      navAnchors.forEach(a => a.style.color = a.getAttribute('href') === id ? 'var(--gold-400)' : '');
+    }
+  });
+}, { rootMargin: '-40% 0px -55% 0px' });
+navSections.forEach(s => navObs.observe(s));
+</script>
+</body>
+</html>
